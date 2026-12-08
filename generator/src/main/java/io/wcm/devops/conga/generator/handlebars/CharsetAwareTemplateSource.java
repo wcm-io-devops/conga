@@ -25,15 +25,14 @@ import java.nio.charset.Charset;
 
 import org.apache.commons.io.IOUtils;
 
-import com.github.jknack.handlebars.io.AbstractTemplateSource;
+import com.github.jknack.handlebars.io.TemplateSource;
 
 import io.wcm.devops.conga.resource.Resource;
 
 /**
  * Charset-aware TemplateSource for handlebars.
  */
-@SuppressWarnings("java:S2160") // equals/hashCode is implemented in base class
-class CharsetAwareTemplateSource extends AbstractTemplateSource {
+class CharsetAwareTemplateSource implements TemplateSource {
 
   private final Resource file;
   private final String templateCharset;
@@ -60,6 +59,27 @@ class CharsetAwareTemplateSource extends AbstractTemplateSource {
   @Override
   public long lastModified() {
     return file.getLastModified();
+  }
+
+  @Override
+  public int hashCode() {
+    return filename().hashCode();
+  }
+
+  @Override
+  public boolean equals(Object obj) {
+    if (this == obj) {
+      return true;
+    }
+    if (obj instanceof TemplateSource that) {
+      return filename().equals(that.filename());
+    }
+    return false;
+  }
+
+  @Override
+  public String toString() {
+    return filename();
   }
 
 }
