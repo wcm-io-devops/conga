@@ -20,17 +20,16 @@
 package io.wcm.devops.conga.generator.plugins.handlebars.helper;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
+import java.io.Writer;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.mockito.invocation.InvocationOnMock;
-import org.mockito.stubbing.Answer;
 
 import com.github.jknack.handlebars.Context;
 import com.github.jknack.handlebars.Handlebars;
@@ -67,7 +66,7 @@ final class MockOptions extends Options {
    * @param params Params
    */
   MockOptions(Object... params) {
-    super(mock(Handlebars.class),
+    super(getMockHandlebars(),
         "dummyHelperName",
         TagType.VAR,
         Context.newBuilder(null).build(),
@@ -78,27 +77,21 @@ final class MockOptions extends Options {
         List.of());
   }
 
+  private static Handlebars getMockHandlebars() {
+    Handlebars handlebars = mock(Handlebars.class);
+    when(handlebars.blockBufferSize()).thenReturn(1);
+    return handlebars;
+  }
+
   private static Template getFnTemplate() {
     Template template = mock(Template.class);
     try {
-      when(template.apply(any(Context.class))).then(new Answer<String>() {
-
-        @Override
-        public String answer(InvocationOnMock invocation) throws Throwable {
-          return getFnForContext(invocation.getArgument(0));
-        }
-      });
-      when(template.apply(any())).then(new Answer<String>() {
-
-        @Override
-        public String answer(InvocationOnMock invocation) throws Throwable {
-          Object arg = invocation.getArgument(0);
-          if (arg instanceof Context) {
-            return getFnForContext((Context)arg);
-          }
-          return FN_RETURN;
-        }
-      });
+      doAnswer(invocation -> {
+        Context context = invocation.getArgument(0);
+        Writer writer = invocation.getArgument(1);
+        writer.write(getFnForContext(context));
+        return null;
+      }).when(template).apply(any(Context.class), any(Writer.class));
     }
     catch (IOException ex) {
       throw new RuntimeException(ex);
@@ -118,8 +111,7 @@ final class MockOptions extends Options {
   private static Template getInverseTemplate() {
     Template template = mock(Template.class);
     try {
-      when(template.apply(any(Context.class))).thenReturn(INVERSE_RETURN);
-      when(template.apply(any())).thenReturn(INVERSE_RETURN);
+      doAnswer(invocation -> null).when(template).apply(any(Context.class), any(Writer.class));
     }
     catch (IOException ex) {
       throw new RuntimeException(ex);
