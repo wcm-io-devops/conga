@@ -71,8 +71,7 @@ class CharsetAwareTemplateSource implements TemplateSource {
     if (this == obj) {
       return true;
     }
-    if (obj instanceof TemplateSource) {
-      TemplateSource that = (TemplateSource)obj;
+    if (obj instanceof TemplateSource that) {
       return filename().equals(that.filename());
     }
     return false;

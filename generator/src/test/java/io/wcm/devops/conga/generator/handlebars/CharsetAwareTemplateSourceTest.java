@@ -21,6 +21,7 @@ package io.wcm.devops.conga.generator.handlebars;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -41,8 +42,8 @@ class CharsetAwareTemplateSourceTest {
     when(otherImplementation.filename()).thenReturn("templates/test.hbs");
 
     assertEquals(source, source);
-    assertEquals(source, sameLocation);
-    assertEquals(source, otherImplementation);
+    assertEquals(sameLocation, source);
+    assertTrue(source.equals(otherImplementation));
     assertNotEquals(source, differentLocation);
     assertNotEquals(source, null);
     assertNotEquals(source, "templates/test.hbs");
